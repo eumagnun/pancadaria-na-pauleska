@@ -93,6 +93,17 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="description" content="Briga de rua em pixel art por São Paulo. Escolha seu lutador e jogue a demonstração grátis no navegador, também no celular."><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Streets of São Paulo"><meta property="og:description" content="Briga de rua em pixel art por São Paulo. Escolha seu lutador e jogue a demonstração grátis no navegador, também no celular."><meta property="og:url" content="https://eumagnun.github.io/pancadaria-na-pauleska/"><meta property="og:image" content="https://eumagnun.github.io/pancadaria-na-pauleska/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Quatro lutadores em pixel art diante de um museu suspenso"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#160e1c"><meta name="mobile-web-app-capable" content="yes"><script>document.documentElement.lang='pt-BR'</script>
+		<style>
+/* Barra de carregamento: o download vai até 70%; o resto é o jogo iniciando.
+   Só "transform" é animado, para continuar andando enquanto o motor ocupa o navegador. */
+#status-progress { display: none; position: absolute; bottom: 6%; left: 50%; width: min(420px, 70%); transform: translateX(-50%); font: 700 15px/1.4 system-ui, sans-serif; color: #fff; text-align: center; text-shadow: 0 0 4px #14101a, 0 0 4px #14101a; }
+#carga-trilho { position: relative; height: 14px; margin-top: 6px; overflow: hidden; background: #14101a; border: 2px solid #fff; border-radius: 3px; }
+#carga-barra, #carga-brilho { position: absolute; top: 0; bottom: 0; left: 0; }
+#carga-barra { width: 100%; background: #ffe14d; transform: scaleX(0); transform-origin: left; }
+#carga-brilho { width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: carga-brilho 1.3s linear infinite; }
+@keyframes carga-brilho { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { #carga-brilho { display: none; } }
+		</style>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -105,13 +116,16 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--false" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<div id="status-progress" role="status">
+				<span id="carga-texto">Baixando o jogo...</span>
+				<div id="carga-trilho"><div id="carga-barra"></div><div id="carga-brilho"></div></div>
+			</div>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5106860,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5119264,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -199,14 +213,24 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
+		let preparando = false;
 		engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
+				if (preparando || !(current > 0 && total > 0)) {
+					return;
+				}
+				const parte = Math.min(current / total, 1);
+				const barra = document.getElementById('carga-barra');
+				const texto = document.getElementById('carga-texto');
+				if (parte < 1) {
+					barra.style.transform = `scaleX(${parte * 0.7})`;
+					texto.textContent = `Baixando o jogo... ${Math.floor(parte * 100)}%`;
 				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					// Daqui em diante não há como medir: a barra avança devagar até a tela inicial.
+					preparando = true;
+					texto.textContent = 'Montando as ruas...';
+					barra.style.transition = 'transform 12s cubic-bezier(.15,.6,.35,1)';
+					barra.style.transform = 'scaleX(0.97)';
 				}
 			},
 		}).then(() => {
