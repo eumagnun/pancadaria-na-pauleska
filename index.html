@@ -96,7 +96,7 @@ body {
 		<style>
 /* Barra de carregamento: o download vai até 70%; o resto é o jogo iniciando.
    Só "transform" é animado, para continuar andando enquanto o motor ocupa o navegador. */
-#status-progress { display: none; position: absolute; bottom: 6%; left: 50%; width: min(420px, 70%); transform: translateX(-50%); font: 700 15px/1.4 system-ui, sans-serif; color: #fff; text-align: center; text-shadow: 0 0 4px #14101a, 0 0 4px #14101a; }
+#status-progress { display: none; position: absolute; bottom: 6%; left: 0; right: 0; margin: 0 auto; width: min(420px, 70%); font: 700 15px/1.4 system-ui, sans-serif; color: #fff; text-align: center; text-shadow: 0 0 4px #14101a, 0 0 4px #14101a; }
 #carga-trilho { position: relative; height: 14px; margin-top: 6px; overflow: hidden; background: #14101a; border: 2px solid #fff; border-radius: 3px; }
 #carga-barra, #carga-brilho { position: absolute; top: 0; bottom: 0; left: 0; }
 #carga-barra { width: 100%; background: #ffe14d; transform: scaleX(0); transform-origin: left; }
@@ -125,7 +125,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5119264,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5136804,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
